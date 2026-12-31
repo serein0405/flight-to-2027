@@ -82,6 +82,22 @@ function makeSingleCourtTexture(kind = 'basketball') {
   return t;
 }
 
+function makeLibrarySignTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = 1024; cv.height = 256;
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '600 142px "Microsoft YaHei", "PingFang SC", sans-serif';
+  c.shadowColor = 'rgba(255,240,205,0.55)'; c.shadowBlur = 5; c.shadowOffsetY = 1;
+  c.fillStyle = '#55432e';
+  c.fillText('图 书 馆', cv.width / 2, cv.height / 2 - 4);
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
 function makeCityFacadeTexture() {
   const cv = document.createElement('canvas');
   cv.width = 128; cv.height = 256;
@@ -260,7 +276,7 @@ export class NorthCampusScene {
       // Custom Blender GLB materials (all keys explicitly present so remapMat never falls back to red brick!)
       nzyBrickMat,
       libStone: new THREE.MeshStandardMaterial({ color: 0xccc6b9, emissive: 0x3e382e, emissiveIntensity: 0.44, roughness: 0.76, metalness: 0.02 }),
-      greenGlassMat: new THREE.MeshStandardMaterial({ color: 0x185144, emissive: 0x1d5c4a, emissiveIntensity: 0.42, roughness: 0.32, metalness: 0.3 }),
+      greenGlassMat: new THREE.MeshStandardMaterial({ color: 0x237a78, emissive: 0x1d5f63, emissiveIntensity: 0.50, roughness: 0.22, metalness: 0.42 }),
       tealGlassMat: new THREE.MeshStandardMaterial({ color: 0x1a646b, emissive: 0x144c52, emissiveIntensity: 0.18, roughness: 0.48, metalness: 0.18 }),
       gymWallMat: new THREE.MeshStandardMaterial({ color: 0xc2c8d0, emissive: 0x222832, emissiveIntensity: 0.28, roughness: 0.8, metalness: 0.1 }),
       pavilionTileMat: new THREE.MeshStandardMaterial({ color: 0xc8963c, emissive: 0x6b4616, emissiveIntensity: 0.52, roughness: 0.4, metalness: 0.28 }),
@@ -1413,11 +1429,26 @@ export class NorthCampusScene {
       window.__IMU_NORTH_GYM_LOADED__ = true;
     }).catch((err) => console.warn('北文体馆 GLB 加载失败:', err));
 
-    // 3) 北图书馆 (north bank of 桃李湖, facing south toward lake)
-    const libP = loader.loadAsync('./assets/models/imu-north-library.glb').then((gltf) => {
+    // 3) 北图书馆 — rebuilt from the user's daytime photo: curved west wing, teal curtain and arched entry.
+    const libP = loader.loadAsync('./assets/models/imu-north-library.glb?v=20261231-photo1').then((gltf) => {
       const l = NORTH_SITE.library;
-      placeGlb(gltf, new THREE.Vector3(l.cx, 0, l.cz), THREE.MathUtils.degToRad(l.ryDeg));
+      const ry = THREE.MathUtils.degToRad(l.ryDeg);
+      placeGlb(gltf, new THREE.Vector3(l.cx, 0, l.cz), ry);
+      // The Blender model carries the stone name frieze; this transparent plane supplies
+      // sharp Chinese lettering at night without baking a large image into the GLB.
+      const sign = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.4, 1.85),
+        new THREE.MeshBasicMaterial({ map: makeLibrarySignTexture(), transparent: true, alphaTest: 0.04, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }),
+      );
+      const localSign = new THREE.Vector3(-4.05, 9.08, 11.84).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry);
+      sign.position.set(l.cx + localSign.x, localSign.y, l.cz + localSign.z);
+      sign.rotation.y = ry;
+      sign.renderOrder = 3;
+      sign.name = 'NorthLibrarySign';
+      sign.userData.noBake = true;
+      this.group.add(sign);
       window.__IMU_NORTH_LIBRARY_LOADED__ = true;
+      window.__IMU_NORTH_LIBRARY_REVISION__ = 'photo-library-r1';
     }).catch((err) => console.warn('北图书馆 GLB 加载失败:', err));
 
     this._landmarksReady = Promise.all([zyP, gymP, libP]).then(() => {

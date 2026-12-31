@@ -6,6 +6,7 @@
 > 基于开源项目 **flight-to-2027** 二次创作
 > 原作者：**吮指原味小p**（GitHub：`cccwinp` · 抖音：<https://v.douyin.com/0xs1NcfouF0/> · 原仓库：<https://github.com/cccwinp/flight-to-2027>）
 > 开源协议：**CC BY-NC-SA 4.0（署名 - 非商业性使用 - 相同方式共享）**，请保留页面左下角 `by 吮指原味小p` 署名，二次分发请沿用同一协议。
+> 二次创作者入口：页面左下角原作者署名下方另设「我的抖音」（<https://www.douyin.com/user/MS4wLjABAAAAkI_h2Yyoo2we7x7lXl3Yw4HN3_ug5M-RSMrrF4a2AM4?from_tab_name=main>），新窗口打开且不影响原作者署名。
 
 用 Three.js（WebGL2）+ Blender 精细建模重建的内蒙古大学校园跨年互动烟花网页。包含**南校区**与**北校区（本部）**两套完整三维夜景，可一键切换，支持巡航与无人机自由飞两种模式。
 
@@ -18,7 +19,7 @@
 - **北校区（本部）**（依据卫星图、实拍照片与 [720云《内蒙古大学校园文化之旅》](https://www.720yun.com/t/dd2j5ssusy0?scene_id=11543370) 重建）
   - **北卓越楼**（Blender 精模 `imu-north-zhuoyue.glb`，VR 精修版 `vr-11543370-r2`）：36 级大台阶、中央石拱玻璃门厅与金铭牌、三穹顶、同款方饰校徽龛与深铜鎏金校徽；本轮补齐两侧柱廊后方上下两层 44 樘退进门、18 道主翼细砖线脚与山墙窗框。
   - **北体育馆 / 文体馆**（`imu-north-gym.glb`）：八角折面银白哑光屋面与天窗阵列、斜角白色 V 形折带、青色玻璃横带、东侧深青玻璃悬挑盒与白竖梃、柱廊。
-  - **北图书馆**（`imu-north-library.glb`）：位于桃李湖北岸，绿玻璃凹槽塔楼、红雨棚入口与退台翼楼，隔湖镜面倒影。
+  - **北图书馆**（`imu-north-library.glb`，实拍精修版 `photo-library-r1`）：位于桃李湖北岸，按用户实拍重建四层弧形绿玻璃配楼、中央浅灰高楼、蓝绿色折面玻璃幕与拱形入口；移除旧版红色横幅，加入清晰「图书馆」馆名，隔湖可见镜面倒影。
   - 桃李湖镜面水、湖心岛重檐六角亭与石拱桥、西田径场、篮球/网球场、北校区南门（校名石碑）与城市天际线、大青山剪影。
 
 ## 操控说明（无人机手感，手势只放烟花）
@@ -88,6 +89,9 @@ python -m http.server 8777
 
 # 仅重建本轮 VR 精修后的北卓越楼（不触碰其他 GLB）
 & "你的Blender路径\blender.exe" -b --factory-startup -P "tools/refine_north_zhuoyue_vr.py"
+
+# 仅重建用户实拍精修后的北图书馆（不触碰其他 GLB）
+& "你的Blender路径\blender.exe" -b --factory-startup -P "tools/refine_north_library_photo.py"
 ```
 
 导出的 GLB 位于 `assets/models/`。如需修改学校配色或构件细节，编辑对应 `build_*.py` 后重跑，刷新网页即可生效。
@@ -136,8 +140,8 @@ python -m http.server 8777
 ### 北体育馆（八角折面银白屋面、V 形白带、深青玻璃盒）
 ![北体育馆](./docs/north-gym.png)
 
-### 桃李湖、湖心亭与北图书馆
-![桃李湖与北图书馆](./docs/north-library-lake.png)
+### 北图书馆实拍精修版（弧形配楼、蓝绿玻璃幕、拱形入口与馆名）
+![北图书馆实拍精修版](./docs/north-library-refined.png)
 
 ---
 

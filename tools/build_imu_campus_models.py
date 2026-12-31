@@ -1192,6 +1192,63 @@ def wall_segment_xz(b, p0, p1, y0, y1, thick, mat, offset_in=0.0):
     return (nx, nz, ux, uz)
 
 
+def add_library_photo_curved_wing(b):
+    """Four-storey gently curved west wing from the user's North Library photo.
+
+    Raw coordinates match the existing 74 m site envelope. The eight glazed facets,
+    pale stone fins and curved coping make the wing readable from the lake viewpoint.
+    """
+    pts = []
+    for i in range(9):
+        t = -math.pi * 0.5 + math.pi * i / 8.0
+        pts.append((-11.7 + 22.0 * i / 8.0, 9.2 + 4.0 * math.cos(t)))
+
+    def facet_point(p0, p1, t, outward=0.0):
+        dx, dz = p1[0] - p0[0], p1[1] - p0[1]
+        length = math.hypot(dx, dz)
+        nx, nz = dz / length, -dx / length
+        mx = p0[0] + dx * t
+        mz = p0[1] + dz * t
+        if nx * (mx - 0.0) + nz * (mz - 0.0) < 0:
+            nx, nz = -nx, -nz
+        return mx + nx * outward, mz + nz * outward, -math.atan2(dz, dx)
+
+    for i in range(8):
+        p0, p1 = pts[i], pts[i + 1]
+        # Solid full-depth wing; each segment shares the same rear wall plane.
+        b.prism_y([
+            (p0[0] - LIB_XM, p0[1] - LIB_ZM),
+            (p1[0] - LIB_XM, p1[1] - LIB_ZM),
+            (p1[0] - LIB_XM, -13.0 - LIB_ZM),
+            (p0[0] - LIB_XM, -13.0 - LIB_ZM),
+        ], 0.0, 16.4, 'libStone')
+        wall_segment_xz(b, p0, p1, 0.0, 0.55, 0.34, 'stoneCurb', 0.04)
+        wall_segment_xz(b, p0, p1, 16.30, 16.85, 0.48, 'stoneCream', 0.04)
+        for y0, y1 in ((1.05, 4.15), (5.05, 8.15), (9.05, 12.15), (13.05, 15.35)):
+            # Inset each glass group so the pale curved stone frame remains visible.
+            q0 = (p0[0] + (p1[0] - p0[0]) * 0.10, p0[1] + (p1[1] - p0[1]) * 0.10)
+            q1 = (p0[0] + (p1[0] - p0[0]) * 0.90, p0[1] + (p1[1] - p0[1]) * 0.90)
+            wall_segment_xz(b, q0, q1, y0, y1, 0.12, 'greenGlassMat', 0.08)
+            for t in (1.0 / 3.0, 2.0 / 3.0):
+                x, z, ry = facet_point(q0, q1, t, 0.17)
+                b.box(0.075, y1 - y0, 0.14, x - LIB_XM, (y0 + y1) * 0.5, z - LIB_ZM, 'stoneCream', ry)
+            wall_segment_xz(b, q0, q1, (y0 + y1) * 0.5 - 0.04, (y0 + y1) * 0.5 + 0.04, 0.12, 'stoneCream', 0.16)
+        for yy in (4.55, 8.55, 12.55):
+            wall_segment_xz(b, p0, p1, yy - 0.055, yy + 0.055, 0.16, 'stoneCream', 0.07)
+
+    for i, p in enumerate(pts):
+        # Stone fins follow the local tangent of the curved facade.
+        p0 = pts[max(0, i - 1)]
+        p1 = pts[min(8, i + 1)]
+        _, _, ry = facet_point(p0, p1, 0.5, 0.0)
+        b.box(0.24, 16.4, 0.34, p[0] - LIB_XM, 8.2, p[1] - LIB_ZM, 'stoneCream', ry)
+
+    # Finish the new wing's rear elevation as well.
+    for x in (-9.0, -4.5, 0.0, 4.5, 8.0):
+        for yy in (2.6, 6.6, 10.6, 14.2):
+            Lwindow(b, x, yy, -13.0, 2.1, 1.85, -1.0, mullions=1, frame='stoneCream')
+
+
 def build_north_library():
     b = Builder()
     ZL_BACK = -13.0
@@ -1294,16 +1351,9 @@ def build_north_library():
         Lbox(b, cxw - 0.33, cxw + 0.33, 4.88, 5.12, 11.82, 12.28, 'stoneCream')
         Lbox(b, cxw - 0.33, cxw + 0.33, 0.0, 0.32, 11.82, 12.28, 'stoneCurb')
 
-    # 4 small square windows above arch at Y=8.9
-    for wx in (-3.57, -2.15, -0.72, 0.71):
-        Lwindow(b, wx, 8.9, 11.8, 0.78, 0.78, 1.0, mullions=0, frame='stoneCream')
-    # Left dark vertical fin above pier (x_l=-4.15, Y=9.3..11.1)
-    Lbox(b, -4.36, -3.94, 9.3, 11.12, 11.8, 11.96, 'stoneDark')
-
-    # Pure red banner (no text): x_l [-6.9,3.4], Y [4.0,5.75], z_l [12.34,12.46] + steel tie rods
-    Lbox(b, -6.9, 3.4, 4.0, 5.75, 12.34, 12.46, 'bannerRedMat')
-    b.beam((-6.1 - LIB_XM, 5.84, 12.40 - LIB_ZM), (-6.1 - LIB_XM, 6.95, 11.82 - LIB_ZM), 0.06, 0.06, 'steelMat')
-    b.beam((2.6 - LIB_XM, 5.84, 12.40 - LIB_ZM), (2.6 - LIB_XM, 6.95, 11.82 - LIB_ZM), 0.06, 0.06, 'steelMat')
+    # Library name frieze above the arch. The Chinese lettering is added as a crisp
+    # canvas-texture plane in northCampus.js; the reference photo has no red banner.
+    Lbox(b, -5.4, 4.2, 8.10, 10.05, 11.80, 12.02, 'stoneCream')
 
     # ---- green2 deep green glass body (front at z_l=-0.7, x_l +8.0..+33.5 up to Y=18.5, continuing behind tiers) ----
     # Solid main library back body so nothing hollow (libStone back wall at z_l=-13 plus interior core)
@@ -1446,6 +1496,22 @@ def build_north_library():
         y_top = 0.18 * (3 - s)
         Lbox(b, -3.2 - 0.3 * s, 2.0 + 0.3 * s, 0.0, y_top, 12.0, 13.2 + 0.6 * s, 'stoneCurb')
 
+    # Photo revision: keep the measured 74.3 m overall footprint, move the landmark
+    # tower to the centre and compact only the long right-hand rear wings. This opens
+    # the left side for the curved four-storey wing without changing the site plan.
+    for bk in b.buckets.values():
+        remapped = []
+        for vx, vy, vz in bk['verts']:
+            raw_x = vx + LIB_XM
+            if raw_x <= 8.0:
+                new_x = raw_x + 22.0
+            else:
+                new_x = 30.0 + (raw_x - 8.0) * (32.6 / 54.6)
+            remapped.append((new_x - LIB_XM, vy, vz))
+        bk['verts'] = remapped
+        bk['vid'] = {(round(v[0], 5), round(v[1], 5), round(v[2], 5)): i for i, v in enumerate(remapped)}
+
+    add_library_photo_curved_wing(b)
     return b
 
 
@@ -1487,6 +1553,9 @@ def emit_builder_to_blender(b):
             for uv in fuv:
                 uv_layer.data[li].uv = uv
                 li += 1
+        # Remove degenerate arch-cap triangles after UV assignment, then refresh normals.
+        me.validate(verbose=False)
+        me.update()
         for p in me.polygons:
             p.use_smooth = False
         # Fix any remaining normals via bmesh just in case
