@@ -15,8 +15,8 @@
   - **南卓越楼**（红砖三穹顶、精细校徽龛：上方镂空浅框深芯方饰与三根竖石条、左右蓝格窗、下方额枋方饰、深铜鎏金校徽），底层中央通道可直接飞穿。
   - **南校区东门**（Blender 精模 `imu-south-gate.glb`）：暖灰弧形石材墙、左侧深铜鎏金校徽、右侧蒙/汉/英鎏金校名（内外两侧均完整正立不镜像）、3 个等高可穿行门洞、两端文化墙、花带红盆锥形常绿；门前衔接外环黄花环岛、内黄花环岛与白石灯笼、辅道与锡林南路。
   - 南图书馆（`imu-library.glb`）、艺术楼（`imu-art-building.glb`）等原有 Blender 精细模型与校园环境。
-- **北校区（本部）**（依据卫星图与实拍照片重建）
-  - **北卓越楼**（Blender 精模 `imu-north-zhuoyue.glb`）：36 级大台阶、中央石拱玻璃门厅与金铭牌、三穹顶、同款方饰校徽龛与深铜鎏金校徽。
+- **北校区（本部）**（依据卫星图、实拍照片与 [720云《内蒙古大学校园文化之旅》](https://www.720yun.com/t/dd2j5ssusy0?scene_id=11543370) 重建）
+  - **北卓越楼**（Blender 精模 `imu-north-zhuoyue.glb`，VR 精修版 `vr-11543370-r2`）：36 级大台阶、中央石拱玻璃门厅与金铭牌、三穹顶、同款方饰校徽龛与深铜鎏金校徽；本轮补齐两侧柱廊后方上下两层 44 樘退进门、18 道主翼细砖线脚与山墙窗框。
   - **北体育馆 / 文体馆**（`imu-north-gym.glb`）：八角折面银白哑光屋面与天窗阵列、斜角白色 V 形折带、青色玻璃横带、东侧深青玻璃悬挑盒与白竖梃、柱廊。
   - **北图书馆**（`imu-north-library.glb`）：位于桃李湖北岸，绿玻璃凹槽塔楼、红雨棚入口与退台翼楼，隔湖镜面倒影。
   - 桃李湖镜面水、湖心岛重檐六角亭与石拱桥、西田径场、篮球/网球场、北校区南门（校名石碑）与城市天际线、大青山剪影。
@@ -85,6 +85,9 @@ python -m http.server 8777
 
 # 南图书馆、艺术楼 原有模型（按需重跑）
 & "你的Blender路径\blender.exe" -b --factory-startup -P "tools/build_imu_models.py"
+
+# 仅重建本轮 VR 精修后的北卓越楼（不触碰其他 GLB）
+& "你的Blender路径\blender.exe" -b --factory-startup -P "tools/refine_north_zhuoyue_vr.py"
 ```
 
 导出的 GLB 位于 `assets/models/`。如需修改学校配色或构件细节，编辑对应 `build_*.py` 后重跑，刷新网页即可生效。
@@ -123,6 +126,9 @@ python -m http.server 8777
 
 ### 北校区烟花全景与左下角切换器
 ![北校区烟花全景](./docs/north-campus-hero.png)
+
+### 北卓越楼 VR 精修版（柱廊双层门窗、主翼线脚、山墙窗框）
+![北卓越楼 VR 精修版](./docs/north-zhuoyue-vr-refined.png)
 
 ### 北校区 I❤IMU 烟花
 ![北校区 I❤IMU](./docs/north-imu-fireworks.png)

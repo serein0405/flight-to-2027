@@ -640,6 +640,14 @@ def build_north_zhuoyue():
                 add_louver_window(b, sgn * wx, yc, 2.35, 0.0, 1.0)
             add_louver_window(b, sgn * 28.4, yc, 1.15, 0.0, 1.0)
 
+    # VR scene 11543370: subtle horizontal brick string courses between upper window rows.
+    # Kept at 12 cm high and 8 cm proud of the facade so windows/louvers remain the primary detail.
+    for sgn in (-1, 1):
+        xa, xb = (4.16, 31.9) if sgn > 0 else (-31.9, -4.16)
+        for k in range(9):
+            yy = 11.03 + 3.9 * k
+            b.span_box(xa, xb, yy, yy + 0.12, 0.015, 0.095, 'brickTrimMat')
+
     # Back wall of whole building (z=-25) with rows of windows & side gable windows so back is detailed
     b.span_box(-55.5, 55.5, 0.0, 47.2, BACK_Z - 0.3, BACK_Z + 0.3, 'nzyBrickMat')
     for yc in YC:
@@ -716,6 +724,11 @@ def build_north_zhuoyue():
                 # side-facing window boxes along x normal
                 xa, xb = (xw, xw + sgn * 0.14)
                 b.span_box(xa, xb, yc - 1.0, yc + 1.0, zg - 1.1, zg + 1.1, 'windowBlueMat')
+                # VR refinement: stone sill/lintel and a narrow centre mullion on the return elevation.
+                xs0, xs1 = (xw, xw + sgn * 0.26)
+                b.span_box(xs0, xs1, yc - 1.22, yc - 1.04, zg - 1.28, zg + 1.28, 'stoneBeige')
+                b.span_box(xs0, xs1, yc + 1.04, yc + 1.22, zg - 1.28, zg + 1.28, 'stoneBeige')
+                b.span_box(xs0, xs1, yc - 1.0, yc + 1.0, zg - 0.055, zg + 0.055, 'stoneDark')
 
     # ---- Central 3-band glass bay + 4 cream stone pilasters (front face z_local = +2.4) ----
     # Solid backing core for central bay from z=-25 to z=+2.25, Y=5.2..41.2 (so never see behind glass)
@@ -941,6 +954,14 @@ def build_north_zhuoyue():
             # column base plinth & capital
             b.span_box(cx - 0.58, cx + 0.58, 0.0, 0.42, 2.62, 3.78, 'stoneCurb')
             b.span_box(cx - 0.56, cx + 0.56, 10.78, 11.22, 2.64, 3.76, 'stoneBeige')
+        # VR scene 11543370: two storeys of recessed glazed bays behind the free-standing colonnade.
+        # Glass is behind the column front plane (z=2.72) but ahead of the brick backing wall (z=0).
+        for k in range(11):
+            cx = sgn * (13.55 + 3.80 * k)
+            add_window(b, cx, 2.85, 1.08, 2.35, 2.30, 'windowBlueMat', 1.0,
+                       mullions=1, sill=True, lintel=True, frame_mat='stoneBeige')
+            add_window(b, cx, 8.35, 1.08, 2.35, 2.40, 'windowBlueMat', 1.0,
+                       mullions=1, sill=True, lintel=True, frame_mat='stoneBeige')
 
     # Warm LED light strips under main portico beams & arch soffit & colonnade
     for sgn in (-1, 1):

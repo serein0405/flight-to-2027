@@ -1151,7 +1151,8 @@ export class NorthCampusScene {
         pos.setXYZ(i, pos.getX(i) * s, pos.getY(i) * s, pos.getZ(i) * s);
       }
       g.translate(ox, oy, oz);
-      return g.toNonIndexed();
+      // IcosahedronGeometry is already non-indexed in Three.js; avoid a redundant conversion warning.
+      return g.index ? g.toNonIndexed() : g;
     };
     const parts = [blob(3.4, 0, 7.2, 0), blob(2.6, 1.9, 5.9, 1.2), blob(2.5, -1.8, 6.2, -1.1)];
     let totalV = 0;
@@ -1381,8 +1382,8 @@ export class NorthCampusScene {
       root.updateMatrixWorld(true);
     };
 
-    // 1) 北卓越楼 (position 0,0,-99, rotY=0; main facade z=-99 facing +Z south; bronze-gold emblem at local (0,45.1), disc front z_l=0.61)
-    const zyP = loader.loadAsync('./assets/models/imu-north-zhuoyue.glb').then((gltf) => {
+    // 1) 北卓越楼 — refined against public VR scene 11543370 (front colonnade glazing, string courses, return windows)
+    const zyP = loader.loadAsync('./assets/models/imu-north-zhuoyue.glb?v=20261231-vr2').then((gltf) => {
       placeGlb(gltf, new THREE.Vector3(0, 0, -99), 0);
       const emb = new THREE.Mesh(new THREE.CircleGeometry(3.18, 64), M.emblemMat);
       emb.position.set(0, 45.1, -99 + 0.63); // 2cm proud of disc front (0.61), inside gold ring inner hole (3.26)
@@ -1402,6 +1403,7 @@ export class NorthCampusScene {
         addCore(sx, 40.15, -99 + 2.765, 0.31, 0.27); // lower 3 (z_l 2.50..2.74 -> front -96.26; center -96.235)
       }
       window.__IMU_NORTH_ZHUOYUE_LOADED__ = true;
+      window.__IMU_NORTH_ZHUOYUE_REVISION__ = 'vr-11543370-r2';
     }).catch((err) => console.warn('北卓越楼 GLB 加载失败:', err));
 
     // 2) 北文体馆/体育馆 (user photo 3: octagonal silver roof + skylight array + flared colonnade + blue-green glass box)

@@ -2426,7 +2426,8 @@ export class SouthCampusScene {
         pos.setXYZ(i, pos.getX(i) * s, pos.getY(i) * s, pos.getZ(i) * s);
       }
       g.translate(ox, oy, oz);
-      return g.toNonIndexed();
+      // IcosahedronGeometry is already non-indexed in Three.js; avoid a redundant conversion warning.
+      return g.index ? g.toNonIndexed() : g;
     };
     const b1 = blob(3.4, 0, 7.2, 0), b2 = blob(2.6, 1.9, 5.9, 1.2), b3 = blob(2.5, -1.8, 6.2, -1.1);
     const totalV = b1.attributes.position.count + b2.attributes.position.count + b3.attributes.position.count;
