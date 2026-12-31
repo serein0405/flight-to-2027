@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  SPDX-License-Identifier: CC-BY-NC-SA-4.0
+  Project: 2027 跨年烟火大会 (flight-to-2027)
+  Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
+  Repo: https://github.com/cccwinp/flight-to-2027
+  Non-commercial use only. Keep author attribution & LICENSE notice intact.
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#010104" />
+  <meta name="description" content="2027 跨年烟火大会 · FPV 模拟穿越互动网页，支持音乐卡点与键盘无人机操控。by 吮指原味小p" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 跨年烟火大会" />
+  <meta property="og:description" content="FPV 模拟穿越跨年烟火 · 键盘无人机操控、满屏金色四尺玉 · 原创：吮指原味小p" />
+  <meta name="author" content="吮指原味小p (cccwinp)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050712'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23fff4cc'/%3E%3Cpath d='M16 4v7M16 21v7M4 16h7M21 16h7M7.5 7.5l5 5M19.5 19.5l5 5M24.5 7.5l-5 5M12.5 19.5l-5 5' stroke='%23ffd27d' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>2027 跨年烟火大会</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Live 3D Fireworks Stage -->
+  <main id="stage" aria-label="穿梭机多角度飞越烟花与 2027 实时舞台"></main>
+  <div id="beat-pulse"></div>
+  <div class="cinema-vignette"></div>
+
+  <div id="hud">
+    <button id="music-prompt" type="button" class="music-prompt">点击开启音乐 · Tap for Sound</button>
+
+    <div id="flight-hint" aria-hidden="true">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 前后左右</span>
+      <span><kbd>Shift</kbd> 升高</span>
+      <span><kbd>Ctrl</kbd> 降低</span>
+      <span><kbd>鼠标</kbd> 转向</span>
+      <span><kbd>V</kbd> 巡航/自由飞</span>
+      <span><kbd>N</kbd> 南北校区</span>
+    </div>
+
+    <div id="gesture-guide" aria-hidden="true">
+      <span>捏合 四连炫彩 · Pinch</span>
+      <span>握拳松开 齐射 · Fist</span>
+      <span>食指伸出 定点礼花 · Point</span>
+    </div>
+
+    <div class="subtitle-wrap" id="subtitle-wrap">
+      <div class="sub-cn" id="sub-cn">跨年的烟火</div>
+      <div class="sub-en" id="sub-en">New Year's fireworks</div>
+    </div>
+
+    <div id="status-toast"></div>
+
+    <nav class="campus-switcher" aria-label="校区切换 · Campus Switch">
+      <span class="campus-switcher-label" title="快捷键：N 往返切换，1 南校区，3 北校区">IMU 校区</span>
+      <button id="btn-campus-south" class="campus-btn active" type="button" aria-pressed="true" title="切换到南校区（东门 / 卓越楼 / 图书馆）· 快捷键 1">南校区</button>
+      <button id="btn-campus-north" class="campus-btn" type="button" aria-pressed="false" title="切换到北校区（本部：北卓越楼 / 桃李湖 / 文体馆 / 图书馆）· 快捷键 3">北校区</button>
+    </nav>
+
+    <nav class="mini-dock" aria-label="互动控制 · Controls">
+      <button id="btn-mode" class="pill-btn" type="button" title="切换巡航 / 自由飞 · Cruise / Free Fly (V)。按 WSAD 直接进入自由飞">巡航</button>
+      <button id="btn-salvo" class="pill-btn" type="button" title="广场齐射 · Plaza Salvo (F)">齐射</button>
+      <button id="btn-2027" class="pill-btn" type="button" title="绽放 2027 · 2027 Finale (2)">2027</button>
+      <button id="btn-imu" class="pill-btn imu-btn" type="button" title="绽放 I❤IMU · Love IMU (I)">I❤IMU</button>
+      <button id="btn-gesture" class="pill-btn icon-btn" type="button" aria-label="手势放烟花 · Hand Gestures" title="手势放烟花（捏合连射/握拳齐射/食指定点礼花，不控制飞行） · Hand Gestures (G)">
+        <svg class="dock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 11V6.5a1.5 1.5 0 0 0-3 0V10" />
+          <path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V10" />
+          <path d="M12 10V5.5a1.5 1.5 0 0 0-3 0V11" />
+          <path d="M9 11V8.5a1.5 1.5 0 0 0-3 0V14a6 6 0 0 0 6 6h1.5a5.5 5.5 0 0 0 5.5-5.5V10.5a1.5 1.5 0 0 0-3 0V12" />
+        </svg>
+      </button>
+      <button id="btn-mute" class="pill-btn" type="button" title="开启或静音音乐 · Sound / Mute (M)">静音</button>
+      <button id="btn-pure" class="pill-btn" type="button" title="隐藏界面 · Hide HUD (H)">隐藏</button>
+    </nav>
+  </div>
+
+  <div id="gesture-pip">
+    <div class="gesture-view">
+      <video id="gesture-video" playsinline muted></video>
+      <canvas id="gesture-canvas" width="160" height="110"></canvas>
+    </div>
+    <div id="gesture-badge">等待识别手掌 · Show Hand</div>
+  </div>
+
+  <div id="pure-controls">
+    <button id="btn-pip-pure" class="pill-btn" type="button" title="纯净模式下开关手势小框 · Toggle Hand Cam (P)">手势框 · Hand Cam (P)</button>
+    <button id="hud-restore" class="pill-btn" type="button" title="显示控制栏 · Show Controls (H)">显示控制 · Show (H)</button>
+  </div>
+  <a id="author-credit" class="author-credit" href="https://v.douyin.com/0xs1NcfouF0/" target="_blank" rel="noopener noreferrer" title="原作者抖音主页">by 吮指原味小p</a>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
