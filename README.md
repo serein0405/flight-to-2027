@@ -1,5 +1,8 @@
 # 内蒙古大学 · 2027 跨年烟花（南校区 + 北校区）
 
+> **在线体验链接（南校区 + 北校区完整版）**：<https://serein0405.github.io/flight-to-2027/>
+> 北校区直达：<https://serein0405.github.io/flight-to-2027/?campus=north>
+
 > 基于开源项目 **flight-to-2027** 二次创作
 > 原作者：**吮指原味小p**（GitHub：`cccwinp` · 抖音：<https://v.douyin.com/0xs1NcfouF0/> · 原仓库：<https://github.com/cccwinp/flight-to-2027>）
 > 开源协议：**CC BY-NC-SA 4.0（署名 - 非商业性使用 - 相同方式共享）**，请保留页面左下角 `by 吮指原味小p` 署名，二次分发请沿用同一协议。
